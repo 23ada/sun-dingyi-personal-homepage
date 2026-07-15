@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>孙丁溢 · 个人主页</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell nav-wrap">
+      <a href="/" class="brand"><span>孙</span><strong>孙丁溢</strong></a>
+      <button class="menu-button" type="button" aria-label="打开菜单" aria-expanded="false"><i></i><i></i></button>
+      <nav id="main-navigation">
+        <a href="/#works">作品</a>
+        <a href="/#about">关于</a>
+        <a href="/admin.html">后台</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero shell">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="status-dot"></span> 人工智能方向学生 · 自学编程与设计</p>
+        <h1>我的<br/>设计练习<span>作品集</span></h1>
+        <p class="hero-lead" id="bio">我是孙丁溢，一名人工智能方向的学生，正在自学编程和设计。这里展示我平时的设计练习作品，也作为学习成长的记录。</p>
+        <div class="hero-actions">
+          <a class="button primary" href="/#works">查看作品 <span>→</span></a>
+          <a class="button ghost" href="/#about">关于我</a>
+        </div>
+      </div>
+      <div class="hero-stage" aria-hidden="true">
+        <div class="visual-grid"></div>
+        <div class="orb orb-a"></div>
+        <div class="orb orb-b"></div>
+        <div class="stage-card main-card">
+          <div class="card-kicker">CURRENT FOCUS / 设计+前端</div>
+          <div class="signal"><i></i><i></i><i></i><i></i><i></i></div>
+          <strong>边学边做</strong>
+          <p>用作品记录从 0 到 1 的练习过程。</p>
+          <div class="mini-chart"><b></b><b></b><b></b><b></b><b></b><b></b></div>
+        </div>
+        <div class="stage-card note-card">
+          <span>BUILD LOG</span>
+          <strong>练习 · 原作 · 反馈</strong>
+          <small>每一份作品都可评论</small>
+        </div>
+        <div class="stage-badge">PERSONAL<br/><strong>2026</strong></div>
+      </div>
+    </section>
+
+    <section class="section shell" id="works">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">SELECTED WORK / 精选作品</p>
+          <h2>从练习到作品</h2>
+        </div>
+        <a href="/#works">查看全部作品 →</a>
+      </div>
+      <div class="project-grid" id="works-grid"></div>
+    </section>
+
+    <section class="section shell" id="about">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">ABOUT / 关于我</p>
+          <h2>边学边做</h2>
+        </div>
+      </div>
+      <p class="hero-lead" id="bio2" style="max-width:760px"></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-grid">
+      <div><strong>孙丁溢</strong><p>个人主页 · 设计练习作品集</p></div>
+      <p>© 2026 孙丁溢 · Built with curiosity &amp; care.</p>
+      <a href="/admin.html">后台管理 →</a>
+    </div>
+  </footer>
+
+  <script>
+    async function init() {
+      const about = await fetch("/api/about").then((r) => r.json());
+      document.getElementById("bio").textContent = about.bio;
+      document.getElementById("bio2").textContent = about.bio;
+      document.title = about.name + " · 个人主页";
+
+      const works = await fetch("/api/works").then((r) => r.json());
+      const colors = ["blue", "violet", "lime"];
+      const grid = document.getElementById("works-grid");
+      grid.innerHTML = "";
+      works.forEach((w, i) => {
+        const card = document.createElement("article");
+        card.className = "project-card";
+        card.innerHTML = `<a href="/work.html?id=${w.id}" aria-label="查看 ${w.title}">
+          <div class="project-visual ${colors[i % 3]}"><div class="visual-grid"></div>
+            <div class="stage-badge">WORK<br/><strong>0${i + 1}</strong></div>
+          </div>
+          <div class="project-meta"><span>EXPERIMENT / 0${i + 1}</span><span>2026</span></div>
+          <h3>${w.title}</h3>
+          <p class="project-tagline">${w.intro}</p>
+          <div class="tag-row"><span>设计练习</span><span>${w.impression.length > 12 ? w.impression.slice(0, 12) + "…" : w.impression}</span></div>
+          <b class="card-link">阅读作品 →</b>
+        </a>`;
+        grid.appendChild(card);
+      });
+    }
+    init();
+  </script>
+</body>
+</html>

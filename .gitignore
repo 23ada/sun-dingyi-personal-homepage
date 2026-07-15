@@ -1,0 +1,6 @@
+node_modules/
+server.log
+server.err
+server.pid
+*.zip
+.DS_Store

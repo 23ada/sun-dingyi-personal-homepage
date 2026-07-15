@@ -1,0 +1,13 @@
+{
+  "name": "personal-homepage",
+  "version": "1.0.0",
+  "description": "孙丁溢的个人主页（带评论功能），基于 PRD 实现",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "private": true
+}

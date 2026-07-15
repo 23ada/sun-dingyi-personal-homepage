@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>作品详情</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell nav-wrap">
+      <a href="/" class="brand"><span>孙</span><strong>孙丁溢</strong></a>
+      <nav><a href="/#works">作品</a><a href="/admin.html">后台</a></nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="case-hero shell" style="padding-block:70px">
+      <a class="back-link" href="/">← 返回首页</a>
+      <div class="case-grid" id="work"></div>
+    </section>
+
+    <section class="comments shell">
+      <div>
+        <p class="eyebrow">COMMENTS / 评论</p>
+        <h2>说说你的看法</h2>
+        <p>无需登录，提交后直接展示。欢迎留下建议与反馈。</p>
+      </div>
+      <div>
+        <div class="comment-area">
+          <form id="form">
+            <label>昵称（可空，默认匿名）<input id="nickname" maxlength="30" placeholder="你的昵称" /></label>
+            <label>评论内容<textarea id="content" maxlength="500" placeholder="说点什么吧～"></textarea></label>
+            <button class="button primary" type="submit">提交评论</button>
+            <p class="form-message" id="msg"></p>
+          </form>
+        </div>
+        <div class="comment-list" id="list" style="margin-top:30px"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-grid">
+      <div><strong>孙丁溢</strong><p>个人主页 · 设计练习作品集</p></div>
+      <a href="/admin.html">后台管理 →</a>
+    </div>
+  </footer>
+
+  <script>
+    const id = new URLSearchParams(location.search).get("id");
+
+    async function loadWork() {
+      const works = await fetch("/api/works").then((r) => r.json());
+      const w = works.find((x) => x.id === id);
+      const box = document.getElementById("work");
+      if (!w) { box.innerHTML = "<p>作品不存在</p>"; return; }
+      document.title = w.title;
+      box.innerHTML = `
+        <div>
+          <p class="eyebrow">EXPERIMENT / 2026</p>
+          <h1 style="letter-spacing:-.065em;font-size:clamp(34px,4vw,58px);margin:0">${w.title}</h1>
+          <p class="case-tagline">${w.intro}</p>
+          <p>${w.detail}</p>
+          <div class="case-facts"><span><small>期望印象</small><strong style="font-size:15px">${w.impression}</strong></span></div>
+        </div>
+        <div class="project-visual violet"><div class="visual-grid"></div>
+          <div class="stage-badge">WORK<br/><strong>★</strong></div>
+        </div>`;
+    }
+
+    async function loadComments() {
+      const list = await fetch("/api/comments?workId=" + id).then((r) => r.json());
+      const box = document.getElementById("list");
+      if (!list.length) { box.innerHTML = '<p class="empty">还没有评论，来抢沙发～</p>'; return; }
+      box.innerHTML = "";
+      list.forEach((c) => {
+        const t = new Date(c.time).toLocaleString("zh-CN");
+        const el = document.createElement("article");
+        el.innerHTML = `<div><span>${escapeHtml(c.nickname)}</span><time>${t}</time></div>
+          <p>${escapeHtml(c.content)}</p>`;
+        box.appendChild(el);
+      });
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (m) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    document.getElementById("form").onsubmit = async (e) => {
+      e.preventDefault();
+      const nickname = document.getElementById("nickname").value.trim();
+      const content = document.getElementById("content").value.trim();
+      const msg = document.getElementById("msg");
+      if (!content) { msg.textContent = "评论内容不能为空"; msg.className = "form-message error"; return; }
+      const r = await fetch("/api/comments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ workId: id, nickname, content }),
+      });
+      if (r.ok) {
+        document.getElementById("content").value = "";
+        msg.textContent = "已提交，感谢你的评论！"; msg.className = "form-message";
+        loadComments();
+      } else {
+        msg.textContent = "提交失败"; msg.className = "form-message error";
+      }
+    };
+
+    loadWork();
+    loadComments();
+  </script>
+</body>
+</html>
